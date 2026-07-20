@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Edit link — ShortLink{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <h2 class="fw-bold mb-4"><i class="bi bi-pencil-square"></i> Edit Link</h2>
+    <div class="card shadow-sm rounded-4 p-3 p-md-4">
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('main.edit', link_id=link.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Original URL</label>
+            <input type="url" class="form-control" name="original_url" value="{{ link.original_url }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Custom alias</label>
+            <div class="input-group">
+              <span class="input-group-text">/</span>
+              <input type="text" class="form-control" name="custom_alias" value="{{ link.custom_alias or '' }}">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Expiration</label>
+            <select class="form-select" name="expiration_option" onchange="document.getElementById('customDateWrapper').classList.toggle('d-none', this.value !== 'custom')">
+              <option value="never" {% if not link.expiration_date %}selected{% endif %}>Never</option>
+              <option value="1day">1 day from now</option>
+              <option value="7days">7 days from now</option>
+              <option value="30days">30 days from now</option>
+              <option value="custom" {% if link.expiration_date %}selected{% endif %}>Custom date</option>
+            </select>
+          </div>
+          <div class="mb-3 {% if not link.expiration_date %}d-none{% endif %}" id="customDateWrapper">
+            <label class="form-label fw-semibold">Expiration date</label>
+            <input type="date" class="form-control" name="custom_date"
+                   value="{{ link.expiration_date.strftime('%Y-%m-%d') if link.expiration_date else '' }}">
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary rounded-pill px-4"><i class="bi bi-check2"></i> Save changes</button>
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Analytics — ShortLink{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4"><i class="bi bi-bar-chart-line"></i> Analytics</h2>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card stat-card rounded-4 text-center p-3">
+      <div class="fs-2 fw-bold">{{ total_links }}</div>
+      <div class="text-secondary small">Total links</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card rounded-4 text-center p-3">
+      <div class="fs-2 fw-bold">{{ total_clicks }}</div>
+      <div class="text-secondary small">Total clicks</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm rounded-4 p-3 h-100">
+      <h5 class="fw-semibold"><i class="bi bi-trophy"></i> Most popular links</h5>
+      {% if most_popular %}
+      <ul class="list-group list-group-flush">
+        {% for link in most_popular %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span class="text-truncate" style="max-width: 70%;">{{ base_url }}/{{ link.code() }}</span>
+          <span class="badge bg-primary rounded-pill">{{ link.click_count }} clicks</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-secondary">No links yet.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm rounded-4 p-3 h-100">
+      <h5 class="fw-semibold"><i class="bi bi-clock-history"></i> Recently created</h5>
+      {% if recent %}
+      <ul class="list-group list-group-flush">
+        {% for link in recent %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span class="text-truncate" style="max-width: 70%;">{{ base_url }}/{{ link.code() }}</span>
+          <span class="text-secondary small">{{ link.created_at.strftime('%Y-%m-%d') }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-secondary">No links yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm rounded-4 p-3">
+  <h5 class="fw-semibold"><i class="bi bi-graph-up"></i> Click history</h5>
+  <canvas id="clickChart" height="90"></canvas>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+  const clickHistory = {{ click_history | tojson }};
+  const ctx = document.getElementById('clickChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: Object.keys(clickHistory),
+      datasets: [{
+        label: 'Clicks per day',
+        data: Object.values(clickHistory),
+        borderColor: '#6366f1',
+        backgroundColor: 'rgba(99,102,241,0.15)',
+        tension: 0.3,
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+    }
+  });
+</script>
+{% endblock %}

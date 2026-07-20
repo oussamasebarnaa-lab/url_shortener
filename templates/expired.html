@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Link unavailable — ShortLink{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <i class="bi bi-hourglass-bottom display-1 text-warning"></i>
+  <h1 class="fw-bold mt-3">This link is no longer available</h1>
+  <p class="text-secondary">
+    {% if link and link.is_expired() %}
+      This short link expired on {{ link.expiration_date.strftime('%Y-%m-%d') }}.
+    {% else %}
+      This short link has been disabled by its owner.
+    {% endif %}
+  </p>
+  <a href="{{ url_for('main.index') }}" class="btn btn-primary rounded-pill mt-2">Create a new link</a>
+</div>
+{% endblock %}

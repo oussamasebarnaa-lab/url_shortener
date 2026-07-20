@@ -1,0 +1,87 @@
+/* ShortLink custom styling — layered on top of Bootstrap 5 */
+
+:root {
+  --brand: #6366f1;
+  --brand-dark: #4f46e5;
+}
+
+body {
+  background-color: #f8f9fc;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+[data-bs-theme="dark"] body {
+  background-color: #0f1117;
+}
+
+.navbar {
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+[data-bs-theme="dark"] .navbar {
+  background-color: rgba(20, 22, 30, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.navbar-brand {
+  color: var(--brand-dark) !important;
+}
+
+.btn-primary {
+  background-color: var(--brand);
+  border-color: var(--brand);
+}
+
+.btn-primary:hover {
+  background-color: var(--brand-dark);
+  border-color: var(--brand-dark);
+}
+
+.btn-outline-primary {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--brand);
+  border-color: var(--brand);
+}
+
+.hero {
+  padding: 2rem 0 1rem;
+}
+
+.card {
+  border: none;
+}
+
+[data-bs-theme="light"] .card {
+  background-color: #ffffff;
+}
+
+.result-box {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(99, 102, 241, 0.02));
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+.stat-card {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(99, 102, 241, 0.02));
+}
+
+.link-card:hover {
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.08) !important;
+  transform: translateY(-1px);
+  transition: all 0.15s ease;
+}
+
+footer {
+  color: #6c757d;
+}
+
+@media (max-width: 576px) {
+  .hero h1 {
+    font-size: 2rem;
+  }
+}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}ShortLink — Shorten your URLs{% endblock %}
+
+{% block content %}
+<div class="hero text-center mb-5">
+  <h1 class="display-5 fw-bold">Shorten. Share. Track.</h1>
+  <p class="lead text-secondary">Turn long links into short, memorable ones — with QR codes and analytics built in.</p>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm rounded-4 p-3 p-md-4">
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('main.index') }}" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label for="original_url" class="form-label fw-semibold">Long URL</label>
+            <input type="url" class="form-control form-control-lg" id="original_url" name="original_url"
+                   placeholder="https://example.com/a/very/long/path" required>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="custom_alias" class="form-label fw-semibold">Custom alias <span class="text-secondary fw-normal">(optional)</span></label>
+              <div class="input-group">
+                <span class="input-group-text">/</span>
+                <input type="text" class="form-control" id="custom_alias" name="custom_alias" placeholder="my-link">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label for="expiration_option" class="form-label fw-semibold">Expiration</label>
+              <select class="form-select" id="expiration_option" name="expiration_option" onchange="toggleCustomDate(this.value)">
+                <option value="never" selected>Never</option>
+                <option value="1day">1 day</option>
+                <option value="7days">7 days</option>
+                <option value="30days">30 days</option>
+                <option value="custom">Custom date</option>
+              </select>
+            </div>
+            <div class="col-md-6 d-none" id="customDateWrapper">
+              <label for="custom_date" class="form-label fw-semibold">Expiration date</label>
+              <input type="date" class="form-control" id="custom_date" name="custom_date">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg rounded-pill mt-4 w-100">
+            <i class="bi bi-scissors"></i> Shorten URL
+          </button>
+        </form>
+
+        {% if new_link %}
+        <div class="result-box mt-4 p-3 rounded-4">
+          <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div>
+              <div class="text-secondary small">Your short link</div>
+              <a href="{{ short_full_url }}" target="_blank" class="fs-5 fw-semibold text-decoration-none" id="shortUrlText">{{ short_full_url }}</a>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-outline-primary rounded-pill copy-btn" data-copy="{{ short_full_url }}">
+                <i class="bi bi-clipboard"></i> Copy
+              </button>
+              {% if new_link.qr_code_path %}
+              <a class="btn btn-outline-secondary rounded-pill" href="{{ url_for('static', filename='qrcodes/' + new_link.qr_code_path) }}" download>
+                <i class="bi bi-qr-code"></i> QR
+              </a>
+              {% endif %}
+            </div>
+          </div>
+          {% if new_link.qr_code_path %}
+          <div class="text-center mt-3">
+            <img src="{{ url_for('static', filename='qrcodes/' + new_link.qr_code_path) }}" alt="QR code" width="140" height="140" class="rounded-3 border p-2 bg-white">
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="row mt-5 g-4 text-center">
+      <div class="col-md-4">
+        <i class="bi bi-lightning-charge fs-1 text-primary"></i>
+        <h5 class="mt-2">Instant redirects</h5>
+        <p class="text-secondary small">Short links resolve immediately, every time.</p>
+      </div>
+      <div class="col-md-4">
+        <i class="bi bi-qr-code-scan fs-1 text-primary"></i>
+        <h5 class="mt-2">QR codes included</h5>
+        <p class="text-secondary small">Every link gets a downloadable QR code automatically.</p>
+      </div>
+      <div class="col-md-4">
+        <i class="bi bi-bar-chart-line fs-1 text-primary"></i>
+        <h5 class="mt-2">Built-in analytics</h5>
+        <p class="text-secondary small">Track clicks, popularity, and history at a glance.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function toggleCustomDate(value) {
+    document.getElementById('customDateWrapper').classList.toggle('d-none', value !== 'custom');
+  }
+</script>
+{% endblock %}
